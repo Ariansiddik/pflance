@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>PFlance</title>
+<meta name="claude:search" content="PFlance is a Bangla and English freelancing marketplace prototype for Bangladeshi graphic designers. Clients post design projects, freelancers send proposals with a limit of 15 per project. Pink, mobile-first, similar to Upwork.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Hind+Siliguri:wght@400;500;600&display=swap">
+<style>
+:root{--p:#FF69B4;--pd:#E84393;--pl:#FFE4EF;--bg:#FFF8FB;--tx:#252525;--card:#fff;--mut:#7a6670;--bd:#f6d3e3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1d1419;--tx:#f7eaf0;--card:#2a1d24;--pl:#3a2230;--mut:#c9a9b8;--bd:#47303c;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1d1419;--tx:#f7eaf0;--card:#2a1d24;--pl:#3a2230;--mut:#c9a9b8;--bd:#47303c;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 'Hind Siliguri',system-ui,sans-serif}
+h1,h2,h3,.logo{font-family:'Bricolage Grotesque','Hind Siliguri',sans-serif;margin:0}
+#app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.wrap{padding:22px 20px 100px;flex:1}
+.logo{font-weight:800;font-size:34px;letter-spacing:-1px;color:var(--pd);display:flex;align-items:center;gap:8px}
+.logo i{width:38px;height:38px;border-radius:12px 12px 12px 4px;background:var(--p);color:#fff;display:grid;place-items:center;font-style:normal;font-size:24px}
+.tag{color:var(--mut);margin:2px 0 22px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:16px;margin:12px 0;color:var(--tx);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
+.opt:active{transform:scale(.98)}.opt.on{border-color:var(--p);background:var(--pl)}
+.opt b{font-size:19px;display:block}.opt span{color:var(--mut);font-size:14px}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:14px;font:600 17px inherit;font-family:inherit;background:var(--p);color:#fff;cursor:pointer;margin-top:16px}
+.btn.alt{background:var(--pl);color:var(--pd)}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.sm{width:auto;display:inline-block;padding:8px 16px;font-size:14px;margin:0}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--pd);outline-offset:2px}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;margin:4px 0 12px}
+label{font-weight:500;font-size:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin:12px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{display:inline-block;background:var(--pl);color:var(--pd);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:500}
+.chip.full{background:#ffd9d9;color:#b3261e}
+.bar{height:6px;background:var(--pl);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--p)}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);border-top:1px solid var(--bd);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;border:0;color:var(--mut);font:500 11px inherit;font-family:inherit;padding:6px 2px;cursor:pointer;border-radius:14px}
+nav button svg{display:block;margin:0 auto 2px;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--pd);background:var(--pl)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stats .card{margin:0}.stats b{font-size:26px;font-family:'Bricolage Grotesque',sans-serif;color:var(--pd)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:9}
+.ok{color:#1b7f4b;font-weight:600}.mut{color:var(--mut);font-size:14px}.empty{text-align:center;color:var(--mut);padding:30px 10px}
+body.kb nav{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div id="app"></div>
+<script>
+var CATS=[["Logo Design","লোগো ডিজাইন"],["Business Card Design","বিজনেস কার্ড ডিজাইন"],["Social Media Design","সোশ্যাল মিডিয়া ডিজাইন"],["Banner Design","ব্যানার ডিজাইন"],["Flyer Design","ফ্লায়ার ডিজাইন"],["Brochure Design","ব্রোশিউর ডিজাইন"],["Poster Design","পোস্টার ডিজাইন"],["T-shirt Design","টি-শার্ট ডিজাইন"],["Packaging Design","প্যাকেজিং ডিজাইন"],["Brand Identity","ব্র্যান্ড আইডেন্টিটি"],["UI/UX Design","ইউআই/ইউএক্স ডিজাইন"],["YouTube Thumbnail","ইউটিউব থাম্বনেইল"],["Photo Editing","ফটো এডিটিং"],["Illustration","ইলাস্ট্রেশন"],["Other Graphic Design","অন্যান্য গ্রাফিক ডিজাইন"]];
+var T={
+tag:["Your Skills, Your Future.","আপনার দক্ষতা, আপনার ভবিষ্যৎ।"],
+chooseLang:["Choose Your Preferred Language","আপনার পছন্দের ভাষা নির্বাচন করুন"],
+cont:["Continue","চালিয়ে যান"],
+how:["How would you like to join PFlance?","আপনি কী হিসেবে যোগ দিতে চান?"],
+client:["Client","ক্লায়েন্ট"],
+clientD:["Post your graphic design projects and hire talented designers.","আপনার প্রয়োজনীয় গ্রাফিক্স ডিজাইনের কাজ পোস্ট করুন এবং দক্ষ ডিজাইনার খুঁজে নিন।"],
+free:["Freelancer","ফ্রিল্যান্সার"],
+freeD:["Find design projects, showcase your skills, and earn money.","আপনার ডিজাইন দক্ষতা ব্যবহার করে কাজ খুঁজুন এবং আয় করুন।"],
+signup:["Sign Up","নতুন অ্যাকাউন্ট তৈরি করুন"],
+login:["Log In","আগের অ্যাকাউন্টে লগইন করুন"],
+back:["Back","পেছনে"],
+name:["Full name","পুরো নাম"],mobile:["Mobile number (+880)","মোবাইল নম্বর (+880)"],email:["Email address","ইমেইল ঠিকানা"],
+pass:["Password","পাসওয়ার্ড"],pass2:["Confirm password","পাসওয়ার্ড নিশ্চিত করুন"],
+show:["Show password","পাসওয়ার্ড দেখান"],remember:["Remember me","আমাকে মনে রাখুন"],forgot:["Forgot password?","পাসওয়ার্ড ভুলে গেছেন?"],
+idf:["Mobile number or email","মোবাইল নম্বর বা ইমেইল"],
+otp:["Enter the 6-digit code sent by SMS","এসএমএসে পাঠানো ৬ সংখ্যার কোড দিন"],verify:["Verify and create account","যাচাই করে অ্যাকাউন্ট খুলুন"],
+sendOtp:["Send SMS code","এসএমএস কোড পাঠান"],
+elig:["I confirm I am a Bangladeshi citizen and agree to the Terms. My NID will be verified before I can withdraw or be paid.","আমি নিশ্চিত করছি আমি বাংলাদেশের নাগরিক এবং শর্তাবলিতে সম্মত। টাকা তোলা বা পেমেন্ট পাওয়ার আগে আমার এনআইডি যাচাই করা হবে।"],
+errMob:["Enter the Bangladesh number code (+880).","বাংলাদেশের নাম্বার কোড দিন।"],
+errPass:["Passwords must match and have at least 8 characters.","পাসওয়ার্ড মিলতে হবে এবং কমপক্ষে ৮ অক্ষর হতে হবে।"],
+errOtp:["Wrong code. Demo code is 123456.","কোড ভুল। ডেমো কোড ১২৩৪৫৬।"],
+errLogin:["No account matches these details.","এই তথ্যে কোনো অ্যাকাউন্ট নেই।"],
+errMiss:["Fill in all required fields.","সব প্রয়োজনীয় তথ্য দিন।"],
+errRole:["This account is registered as a {r}. Use the {r} option.","এই অ্যাকাউন্ট {r} হিসেবে নিবন্ধিত।"],
+home:["Home","হোম"],explore:["Explore","কাজ খুঁজুন"],apps:["My Applications","আমার আবেদন"],msgs:["Messages","মেসেজ"],prof:["Profile","প্রোফাইল"],
+myp:["My Projects","আমার কাজ"],post:["Post Project","কাজ পোস্ট"],
+hi:["Welcome, {n}","স্বাগতম, {n}"],
+open:["Open projects","খোলা কাজ"],earn:["Earnings","আয়"],mine:["My projects","আমার কাজ"],totalApps:["Applications received","প্রাপ্ত আবেদন"],sent:["Applications sent","পাঠানো আবেদন"],
+latest:["Latest projects","সর্বশেষ কাজ"],
+search:["Search projects","কাজ খুঁজুন"],allCats:["All categories","সব ক্যাটাগরি"],
+applyN:["{a}/15 Applications","{a}/১৫ আবেদন"],full:["Applications Full","আবেদন পূর্ণ"],
+apply:["Apply","আবেদন করুন"],applied:["Applied","আবেদন করা হয়েছে"],
+price:["Your price (৳)","আপনার মূল্য (৳)"],days:["Delivery time (days)","ডেলিভারি সময় (দিন)"],cover:["Short proposal","সংক্ষিপ্ত প্রস্তাব"],send:["Send proposal","প্রস্তাব পাঠান"],
+sentOk:["Proposal sent","প্রস্তাব পাঠানো হয়েছে"],closedMsg:["This project is no longer taking applications.","এই কাজে আর আবেদন নেওয়া হচ্ছে না।"],
+noApps:["You haven’t applied yet. Browse projects in Explore.","আপনি এখনও আবেদন করেননি। “কাজ খুঁজুন” থেকে কাজ দেখুন।"],
+noProj:["No projects yet. Post your first one.","এখনো কোনো কাজ নেই। প্রথম কাজটি পোস্ট করুন।"],
+title:["Project title","কাজের শিরোনাম"],desc:["Description","বিবরণ"],cat:["Category","ক্যাটাগরি"],budget:["Budget (৳)","বাজেট (৳)"],deadline:["Deadline","শেষ তারিখ"],
+publish:["Publish project","কাজ প্রকাশ করুন"],published:["Project published","কাজ প্রকাশিত হয়েছে"],
+del:["Delete","মুছুন"],accept:["Accept","গ্রহণ"],reject:["Reject","বাতিল"],accepted:["Accepted","গৃহীত"],rejected:["Rejected","বাতিল"],pending:["Pending","অপেক্ষমাণ"],
+noApplicants:["No applications yet.","এখনো কোনো আবেদন আসেনি।"],
+status:["Status","অবস্থা"],stOpen:["Open","খোলা"],stClosed:["Applications closed","আবেদন বন্ধ"],stProg:["In progress","চলমান"],
+noMsg:["No conversations yet. Chat opens after a proposal is accepted.","এখনো কোনো কথোপকথন নেই। প্রস্তাব গৃহীত হলে চ্যাট চালু হবে।"],
+language:["Language","ভাষা"],logout:["Log out","লগ আউট"],theme:["Dark mode","ডার্ক মোড"],
+wallet:["Payments use bKash and Nagad with escrow. Connect a merchant gateway to go live.","পেমেন্ট হবে বিকাশ ও নগদে, এসক্রো সহ। চালু করতে মার্চেন্ট গেটওয়ে যুক্ত করুন।"],
+by:["by","দ্বারা"],tk:["৳","৳"],
+actMob:["Enter an active mobile number","একটি সচল মোবাইল নাম্বার দিন"],
+tools:["Account tools","অ্যাকাউন্ট টুল"],delAcc:["Delete account","অ্যাকাউন্ট ডিলেট"],
+delWarn:["This permanently deletes your account and your projects. It cannot be undone. Enter your password to confirm.","এটি আপনার অ্যাকাউন্ট ও কাজগুলো চিরতরে মুছে দেবে। এটি ফেরানো যাবে না। নিশ্চিত করতে পাসওয়ার্ড দিন।"],
+delConfirm:["Yes, delete my account","হ্যাঁ, আমার অ্যাকাউন্ট মুছুন"],errDelPass:["Wrong password.","পাসওয়ার্ড ভুল।"],delDone:["Account deleted","অ্যাকাউন্ট মুছে ফেলা হয়েছে"],
+info:["Account information","অ্যাকাউন্ট তথ্য"],acctype:["Account type","অ্যাকাউন্টের ধরন"],
+payAcc:["Payment accounts","পেমেন্ট অ্যাকাউন্ট"],addPay:["Add account","অ্যাকাউন্ট যোগ করুন"],payType:["Type","ধরন"],payNum:["Account number","অ্যাকাউন্ট নম্বর"],payName:["Account name (optional)","অ্যাকাউন্টের নাম (ঐচ্ছিক)"],
+noPay:["No payment account added yet.","এখনো কোনো পেমেন্ট অ্যাকাউন্ট যোগ করা হয়নি।"],paySafe:["Never enter a PIN or OTP here.","এখানে কখনো পিন বা ওটিপি দেবেন না।"],other:["Other merchant","অন্য মার্চেন্ট"],
+errPay:["Enter a valid 11-digit number starting with 01.","০১ দিয়ে শুরু ১১ সংখ্যার সঠিক নম্বর দিন।"],paySaved:["Account added","অ্যাকাউন্ট যোগ হয়েছে"],createAcc:["Create account","অ্যাকাউন্ট তৈরি করুন"],photo:["Profile photo","প্রোফাইল ছবি"],banner:["Banner photo","ব্যানার ছবি"],bio:["Bio","নিজের সম্পর্কে"],bioPh:["Write something about yourself","নিজের সম্পর্কে কিছু লিখুন"],saveBio:["Save","সংরক্ষণ করুন"],bioSaved:["Saved","সংরক্ষিত হয়েছে"],errPassLen:["Password must be at least 8 characters.","পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।"],strong:["Enter a strong password","একটি শক্তিশালী পাসওয়ার্ড দিন"],
+errDup:["This number or email is already used for a {r} account. One person can have only one account.","এই নম্বর বা ইমেইল দিয়ে আগেই একটি {r} অ্যাকাউন্ট খোলা হয়েছে। একজন একটি অ্যাকাউন্টই খুলতে পারবেন।"],
+errPassMatch:["Passwords do not match.","দুটি পাসওয়ার্ড মিলছে না।"],rm:["Remove","সরান"]
+};
+var S={lang:"bn",role:null,step:0,authMode:null,user:null,tab:"home",modal:null,q:"",cat:"",otpSent:false,draft:{},err:""};
+var DB={users:[],projects:[
+{id:1,title:"Logo for a cafe in Dhanmondi",cat:0,budget:3000,deadline:"2027-01-10",owner:"seed",ownerName:"Nila Foods",apps:[]},
+{id:2,title:"YouTube thumbnails, 8 videos",cat:11,budget:2400,deadline:"2027-01-05",owner:"seed",ownerName:"TechBangla",apps:[]},
+{id:3,title:"Eid sale poster and social set",cat:6,budget:4500,deadline:"2027-01-20",owner:"seed",ownerName:"Rupa Fashion",apps:[]},
+{id:4,title:"Packaging for organic honey jar",cat:8,budget:6000,deadline:"2027-02-01",owner:"seed",ownerName:"Sundarban Honey",apps:[]}]};
+for(var i=0;i<15;i++)DB.projects[1].apps.push({user:"x"+i,name:"Designer "+(i+1),price:2000,days:5,text:"",st:"pending"});
+for(var j=0;j<12;j++)DB.projects[2].apps.push({user:"y"+j,name:"Designer "+(j+1),price:4000,days:7,text:"",st:"pending"});
+var nid=10;
+try{var sv=JSON.parse(localStorage.getItem("pf")||"{}");if(sv.lang)S.lang=sv.lang;if(sv.role)S.role=sv.role;if(sv.step)S.step=sv.step;if(sv.u)DB.users=sv.u.map(function(x,i){x.id=x.id||"u"+i+"_"+Date.now();return x})}catch(e){}
+function save(){try{localStorage.setItem("pf",JSON.stringify({lang:S.lang,role:S.role,step:S.step,u:DB.users.map(function(u){return {id:u.id,name:u.name,mobile:u.mobile,email:u.email,pass:u.pass,role:u.role,pay:u.pay||[],avatar:u.avatar,banner:u.banner,bio:u.bio}})}))}catch(e){}}
+var L=function(){return S.lang==="bn"?1:0};
+function t(k,v){var s=T[k][L()];if(v)for(var x in v)s=s.split("{"+x+"}").join(v[x]);return s}
+function bn(n){n=String(n);return S.lang==="bn"?n.replace(/\d/g,function(d){return "০১২৩৪৫৬৭৮৯"[d]}):n}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function cname(i){return CATS[i][L()]}
+function toast(m){var d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}
+var ICON={home:'<path d="M3 11l9-8 9 8v10H3z"/>',explore:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',apps:'<path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/>',msgs:'<path d="M21 12a8 8 0 01-11.5 7.2L3 21l1.8-6.5A8 8 0 1121 12z"/>',prof:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',myp:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3"/>',post:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'};
+function logo(){return '<div class="logo"><i>P</i>PFlance</div><p class="tag">'+t("tag")+'</p>'}
+function setL(l){S.lang=l;save();R()}
+function langSw(){return '<div class="row" style="margin-top:8px"><span class="mut">'+t("language")+'</span><span><button class="btn alt sm" onclick="setL(\'bn\')" '+(S.lang==="bn"?"disabled":"")+'>বাংলা</button> <button class="btn alt sm" onclick="setL(\'en\')" '+(S.lang==="en"?"disabled":"")+'>English</button></span></div>'}
+function R(){var a=document.getElementById("app");document.documentElement.lang=S.lang;
+ if(S.user){a.innerHTML=shell();return}
+ var h='<div class="wrap">'+logo();
+ if(S.step===0){h+='<h2>বাংলা: আপনার পছন্দের ভাষা নির্বাচন করুন</h2><h2 style="font-size:20px;color:var(--mut);margin-bottom:8px">English: Choose Your Preferred Language</h2>'
+  +'<button class="opt '+(S.lang==="bn"?"on":"")+'" onclick="setL(\'bn\')"><b>বাংলা</b><span>Bangla</span></button><button class="opt '+(S.lang==="en"?"on":"")+'" onclick="setL(\'en\')"><b>English</b><span>ইংরেজি</span></button>'
+  +'<button class="btn" onclick="go(1)">'+t("cont")+'</button>'}
+ else if(S.step===1){h+='<h2>'+t("how")+'</h2>'
+  +'<button class="opt '+(S.role==="client"?"on":"")+'" onclick="setR(\'client\')"><b>💼 '+t("client")+'</b><span>'+t("clientD")+'</span></button>'
+  +'<button class="opt '+(S.role==="freelancer"?"on":"")+'" onclick="setR(\'freelancer\')"><b>🎨 '+t("free")+'</b><span>'+t("freeD")+'</span></button>'
+  +'<button class="btn" '+(S.role?"":"disabled")+' onclick="go(2)">'+t("cont")+'</button><button class="btn alt" onclick="go(0)">'+t("back")+'</button>'}
+ else if(S.step===2){h+='<h2>'+t(S.role==="client"?"client":"free")+'</h2><p class="mut">'+t(S.role==="client"?"clientD":"freeD")+'</p>'
+  +'<button class="btn" onclick="auth(\'signup\')">'+t("signup")+'</button><button class="btn alt" onclick="auth(\'login\')">'+t("login")+'</button><button class="btn alt" onclick="go(1)">'+t("back")+'</button>'}
+ else if(S.step===3&&S.authMode==="signup"){h+=signupForm()}
+ else{h+=loginForm()}
+ a.innerHTML=h+'</div>'}
+function go(n){S.step=n;S.err="";save();R()}
+function setR(r){S.role=r;save();R()}
+function auth(m){S.authMode=m;S.otpSent=false;S.draft={};S.err="";S.step=3;R()}
+function err(){return S.err?'<p style="color:#b3261e;font-weight:500" role="alert">'+esc(S.err)+'</p>':""}
+function signupForm(){var d=S.draft;
+ return '<h2>'+t("signup")+' · '+t(S.role==="client"?"client":"free")+'</h2>'
+ +'<label>'+t("name")+'</label><input id="n" autocomplete="name" value="'+esc(d.name||"")+'">'
+ +'<label>'+t("mobile")+'</label><input id="m" inputmode="tel" autocomplete="tel" placeholder="+8801XXXXXXXXX" value="'+esc(d.mobile||"")+'">'
+ +'<p style="color:#e5252a;font-weight:600;margin:-8px 0 12px;font-size:14px">'+t("actMob")+'</p>'
+ +'<label>'+t("email")+'</label><input id="e" type="email" autocomplete="email" value="'+esc(d.email||"")+'">'
+ +'<label>'+t("pass")+'</label><input id="p" type="password" autocomplete="new-password" value="'+esc(d.pass||"")+'" oninput="clrErr()">'
+ +'<p class="mut" style="margin:-8px 0 12px">'+t("strong")+'</p>'
+ +'<label>'+t("pass2")+'</label><input id="p2" type="password" autocomplete="new-password" value="'+esc(d.p2||"")+'" oninput="clrErr()">'
+ +'<label style="display:flex;gap:10px;font-weight:400"><input id="el" type="checkbox" style="width:22px;margin:3px 0" '+(d.el?"checked":"")+'><span>'+t("elig")+'</span></label>'
+ +(S.otpSent?'<label>'+t("otp")+'</label><input id="o" inputmode="numeric" maxlength="6">'+err()+'<button class="btn" onclick="verify()">'+t("verify")+'</button>':err()+'<button class="btn" onclick="sendOtp()">'+t("createAcc")+'</button>')
+ +'<button class="btn alt" onclick="go(2)">'+t("back")+'</button>'}
+function v(id){var e=document.getElementById(id);return e?e.value.trim():""}
+function sendOtp(){var d={name:v("n"),mobile:v("m").replace(/\s/g,""),email:v("e"),pass:v("p"),p2:v("p2"),el:document.getElementById("el").checked};S.draft=d;
+ if(!d.name||!d.email||!d.el){S.err=t("errMiss");return R()}
+ if(!/^\+8801[3-9]\d{8}$/.test(d.mobile)){S.err=t("errMob");return R()}
+ var dup=DB.users.filter(function(x){return x.mobile===d.mobile||(x.email||"").toLowerCase()===d.email.toLowerCase()})[0];
+ if(dup){S.err=t("errDup",{r:t(dup.role==="client"?"client":"free")});return R()}
+ if(d.pass.length<8){S.err=t("errPassLen");return R()}
+ if(d.pass!==d.p2){S.err=t("errPassMatch");return R()}
+ S.err="";DB.users.push({name:d.name,mobile:d.mobile,email:d.email,pass:d.pass,role:S.role,id:"u"+Date.now(),pay:[]});enter(DB.users[DB.users.length-1])}
+function verify(){if(v("o")!=="123456"){S.err=t("errOtp");return R()}
+ var d=S.draft;DB.users.push({name:d.name,mobile:d.mobile,email:d.email,pass:d.pass,role:S.role,id:"u"+Date.now(),kyc:false});
+ enter(DB.users[DB.users.length-1])}
+function loginForm(){return '<h2>'+t("login")+' · '+t(S.role==="client"?"client":"free")+'</h2>'
+ +'<label>'+t("idf")+'</label><input id="li" autocomplete="username">'
+ +'<label>'+t("pass")+'</label><input id="lp" type="password" autocomplete="current-password">'
+ +'<label style="display:flex;gap:8px;font-weight:400"><input type="checkbox" style="width:20px;margin:2px 0" onchange="document.getElementById(\'lp\').type=this.checked?\'text\':\'password\'">'+t("show")+'</label>'
+ +'<label style="display:flex;gap:8px;font-weight:400"><input type="checkbox" checked style="width:20px;margin:2px 0">'+t("remember")+'</label>'
+ +'<p class="mut"><a href="#" style="color:var(--pd)" onclick="toast(\'SMS reset code sent\');return false">'+t("forgot")+'</a></p>'+err()
+ +'<button class="btn" onclick="doLogin()">'+t("login")+'</button><button class="btn alt" onclick="go(2)">'+t("back")+'</button>'}
+function doLogin(){var i=v("li"),p=document.getElementById("lp").value;
+ var u=DB.users.filter(function(x){return (x.email===i||x.mobile===i)&&x.pass===p})[0];
+ if(!u){S.err=t("errLogin");return R()}
+ if(u.role!==S.role)S.role=u.role;
+ enter(u)}
+function enter(u){S.user=u;S.role=u.role;S.tab="home";S.err="";save();R()}
+function logout(){S.user=null;S.step=2;save();R()}
+function tabs(){return S.role==="client"?[["home","home"],["myp","myp"],["post","post"],["msgs","msgs"],["prof","prof"]]:[["home","home"],["explore","explore"],["apps","apps"],["msgs","msgs"],["prof","prof"]]}
+function tab(k){S.tab=k;S.modal=null;S.err="";R()}
+function shell(){var nav='<nav>'+tabs().map(function(x){return '<button class="'+(S.tab===x[0]?"on":"")+'" onclick="tab(\''+x[0]+'\')"><svg viewBox="0 0 24 24">'+ICON[x[1]]+'</svg>'+t(x[1])+'</button>'}).join("")+'</nav>';
+ return '<div class="wrap">'+logo()+screen()+'</div>'+nav}
+function pstat(p){return p.apps.length>=15?'<span class="chip full">'+t("full")+'</span>':'<span class="chip">'+t("stOpen")+'</span>'}
+function pcard(p,btn){var n=p.apps.length;return '<div class="card"><div class="row"><b>'+esc(p.title)+'</b>'+pstat(p)+'</div><div class="mut">'+cname(p.cat)+' · ৳'+bn(p.budget)+' · '+bn(p.deadline)+'</div><div class="bar"><i style="width:'+(n/15*100)+'%"></i></div><div class="row"><span class="mut">'+t("applyN",{a:bn(n)})+' · '+t("by")+' '+esc(p.ownerName)+'</span>'+(btn||"")+'</div></div>'}
+function mineP(){return DB.projects.filter(function(p){return p.owner===S.user.id})}
+function myApps(){var r=[];DB.projects.forEach(function(p){p.apps.forEach(function(a){if(a.user===S.user.id)r.push({p:p,a:a})})});return r}
+function screen(){var u=S.user,k=S.tab,c=S.role==="client",h="";
+ if(k==="home"){h='<h2>'+t("hi",{n:esc(u.name)})+'</h2><div class="stats" style="margin-top:14px">';
+  if(c){var mp=mineP(),tot=mp.reduce(function(s,p){return s+p.apps.length},0);h+='<div class="card"><b>'+bn(mp.length)+'</b><div class="mut">'+t("mine")+'</div></div><div class="card"><b>'+bn(tot)+'</b><div class="mut">'+t("totalApps")+'</div></div></div>'}
+  else{h+='<div class="card"><b>'+bn(DB.projects.filter(function(p){return p.apps.length<15}).length)+'</b><div class="mut">'+t("open")+'</div></div><div class="card"><b>'+bn(myApps().length)+'</b><div class="mut">'+t("sent")+'</div></div></div>'}
+  h+='<h3 style="margin-top:20px">'+t("latest")+'</h3>'+DB.projects.slice(-3).reverse().map(function(p){return pcard(p)}).join("")}
+ else if(k==="explore"){h='<select onchange="S.cat=this.value;fl()"><option value="">'+t("allCats")+'</option>'+CATS.map(function(x,i){return '<option value="'+i+'" '+(S.cat===String(i)?"selected":"")+'>'+cname(i)+'</option>'}).join("")+'</select><div id="list">'+list()+'</div>'+(S.modal?applyModal():"")}
+ else if(k==="apps"){var m=myApps();h='<h2>'+t("apps")+'</h2>'+(m.length?m.map(function(x){return '<div class="card"><b>'+esc(x.p.title)+'</b><div class="mut">৳'+bn(x.a.price)+' · '+bn(x.a.days)+' · '+t(x.a.st==="pending"?"pending":x.a.st==="accepted"?"accepted":"rejected")+'</div></div>'}).join(""):'<p class="empty">'+t("noApps")+'</p>')}
+ else if(k==="myp"){var mp2=mineP();h='<h2>'+t("myp")+'</h2>'+(mp2.length?mp2.map(function(p){return pcard(p,'<span><button class="btn alt sm" onclick="S.modal=\''+p.id+'\';R()">'+bn(p.apps.length)+' ▸</button> <button class="btn alt sm" onclick="delP('+p.id+')">'+t("del")+'</button></span>')}).join(""):'<p class="empty">'+t("noProj")+'</p>')+(S.modal?applicants(S.modal):"")}
+ else if(k==="post"){h='<h2>'+t("post")+'</h2><label>'+t("title")+'</label><input id="pt"><label>'+t("cat")+'</label><select id="pc">'+CATS.map(function(x,i){return '<option value="'+i+'">'+cname(i)+'</option>'}).join("")+'</select><label>'+t("budget")+'</label><input id="pb" type="number" min="100"><label>'+t("deadline")+'</label><input id="pd" type="date"><label>'+t("desc")+'</label><textarea id="px" rows="3"></textarea>'+err()+'<button class="btn" onclick="pub()">'+t("publish")+'</button>'}
+ else if(k==="msgs"){h='<h2>'+t("msgs")+'</h2><p class="empty">'+t("noMsg")+'</p>'}
+ else{h=profile()}
+ return h}
+function list(){var q=S.q.toLowerCase(),r=DB.projects.filter(function(p){return (!q||p.title.toLowerCase().indexOf(q)>-1||cname(p.cat).toLowerCase().indexOf(q)>-1)&&(S.cat===""||String(p.cat)===S.cat)});
+ return r.map(function(p){var mine=p.apps.some(function(a){return a.user===S.user.id}),f=p.apps.length>=15;return pcard(p,'<button class="btn sm" '+(mine||f?"disabled":"")+' onclick="S.modal=\''+p.id+'\';R()">'+(mine?t("applied"):f?t("full"):t("apply"))+'</button>')}).join("")||'<p class="empty">—</p>'}
+function fl(){document.getElementById("list").innerHTML=list()}
+function ptn(y){return y==="bKash"?(S.lang==="bn"?"বিকাশ":"bKash"):y==="Nagad"?(S.lang==="bn"?"নগদ":"Nagad"):t("other")}
+function toggleTheme(){var e=document.documentElement;e.dataset.theme=e.dataset.theme==="dark"?"light":"dark"}
+function irow(l,x){return '<div style="padding:6px 0"><div class="mut">'+l+'</div><div>'+esc(x)+'</div></div>'}
+function profile(){var u=S.user,pay=u.pay||[],h='<div style="border-radius:20px;overflow:hidden;height:130px;background:'+(u.banner?'url('+u.banner+') center/cover':'var(--pl)')+'"></div><div style="width:80px;height:80px;border-radius:50%;border:3px solid var(--bg);margin:-40px 0 0 14px;display:grid;place-items:center;color:#fff;font-size:32px;font-weight:700;background:'+(u.avatar?'url('+u.avatar+') center/cover':'var(--p)')+'">'+(u.avatar?'':esc(u.name.charAt(0)))+'</div><h2 style="margin-top:8px">'+esc(u.name)+'</h2>'+(u.bio?'<p class="mut" style="margin:4px 0 0">'+esc(u.bio)+'</p>':'');
+ h+='<h3 style="margin-top:18px">'+t("tools")+'</h3><div class="card">'+langSw()+'<div class="row" style="margin-top:12px"><span class="mut">'+t("theme")+'</span><button class="btn alt sm" onclick="toggleTheme()">◐</button></div><button class="btn" style="background:#ffe0e0;color:#b00020" onclick="S.modal=\'del\';S.err=\'\';R()">'+t("delAcc")+'</button></div>';
+ if(S.modal==="del")h+=delBox();
+ h+='<h3 style="margin-top:18px">'+t("info")+'</h3><div class="card">'+irow(t("name"),u.name)+irow(t("mobile"),u.mobile)+irow(t("email"),u.email)+irow(t("acctype"),t(u.role==="client"?"client":"free"))+'<div class="row" style="gap:8px;margin:8px 0"><button class="btn alt sm" onclick="pickImg(\'avatar\')">'+t("photo")+'</button><button class="btn alt sm" onclick="pickImg(\'banner\')">'+t("banner")+'</button></div><label>'+t("bio")+'</label><textarea id="bio" rows="3" maxlength="300" placeholder="'+t("bioPh")+'">'+esc(u.bio||"")+'</textarea><button class="btn sm" onclick="saveBio()">'+t("saveBio")+'</button></div>';
+ h+='<h3 style="margin-top:18px">'+t("payAcc")+'</h3><div class="card">'+(pay.length?pay.map(function(a,i){return '<div class="row" style="padding:8px 0;border-top:1px solid var(--bd)"><span><b>'+ptn(a.ty)+'</b> '+esc(a.n)+(a.l?'<br><span class="mut">'+esc(a.l)+'</span>':'')+'</span><button class="btn alt sm" onclick="rmPay('+i+')">'+t("rm")+'</button></div>'}).join(""):'<p class="mut" style="margin:0">'+t("noPay")+'</p>')
+ +'<label style="display:block;margin-top:12px">'+t("payType")+'</label><select id="payT"><option value="bKash">'+ptn("bKash")+'</option><option value="Nagad">'+ptn("Nagad")+'</option><option value="Other">'+ptn("Other")+'</option></select>'
+ +'<label>'+t("payNum")+'</label><input id="payN" inputmode="tel" placeholder="01XXXXXXXXX"><label>'+t("payName")+'</label><input id="payL">'
+ +'<p style="color:#e5252a;font-size:14px;margin:0">'+t("paySafe")+'</p>'+(S.modal==="del"?"":err())+'<button class="btn" onclick="addPay()">'+t("addPay")+'</button></div>';
+ return h+'<div class="card mut">'+t("wallet")+'</div><button class="btn alt" onclick="logout()">'+t("logout")+'</button>'}
+function addPay(){var ty=v("payT"),n=v("payN").replace(/\s/g,""),l=v("payL");
+ if(ty!=="Other"&&!/^01[3-9]\d{8}$/.test(n)){S.err=t("errPay");return R()}
+ if(ty==="Other"&&n.length<3){S.err=t("errMiss");return R()}
+ (S.user.pay=S.user.pay||[]).push({ty:ty,n:n,l:l});S.err="";save();R();toast(t("paySaved"))}
+function rmPay(i){S.user.pay.splice(i,1);save();R()}
+function clrErr(){S.err="";var e=document.querySelector("[role=alert]");if(e)e.remove()}
+function saveBio(){S.user.bio=document.getElementById("bio").value.trim();save();toast(t("bioSaved"))}
+function pickImg(kind){var i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=function(){var f=i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var a=kind==="avatar",W=a?240:900,H=a?240:300,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),s=Math.max(W/im.width,H/im.height),w=im.width*s,h=im.height*s;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);S.user[kind]=c.toDataURL("image/jpeg",0.75);save();R()};im.src=r.result};r.readAsDataURL(f)};i.click()}
+function delBox(){return '<div class="card" style="border-color:#d00000"><p style="color:#d00000;font-weight:600;margin-top:0">'+t("delWarn")+'</p><input id="dp" type="password" autocomplete="current-password" placeholder="'+t("pass")+'">'+err()+'<button class="btn" style="background:#d00000" onclick="delAcc()">'+t("delConfirm")+'</button><button class="btn alt" onclick="S.modal=null;S.err=\'\';R()">'+t("back")+'</button></div>'}
+function delAcc(){if(document.getElementById("dp").value!==S.user.pass){S.err=t("errDelPass");return R()}
+ var id=S.user.id;DB.users=DB.users.filter(function(x){return x.id!==id});DB.projects=DB.projects.filter(function(x){return x.owner!==id});
+ DB.projects.forEach(function(x){x.apps=x.apps.filter(function(a){return a.user!==id})});
+ S.user=null;S.modal=null;S.err="";S.step=0;save();R();toast(t("delDone"))}
+function applyModal(){var p=DB.projects.filter(function(x){return String(x.id)===S.modal})[0];if(!p)return"";
+ return '<div class="card" style="border-color:var(--p)"><h3>'+esc(p.title)+'</h3><label>'+t("price")+'</label><input id="ap" type="number" min="100"><label>'+t("days")+'</label><input id="ad" type="number" min="1"><label>'+t("cover")+'</label><textarea id="at" rows="3"></textarea>'+err()+'<button class="btn" onclick="submitApp()">'+t("send")+'</button><button class="btn alt" onclick="S.modal=null;S.err=\'\';R()">'+t("back")+'</button></div>'}
+function submitApp(){var p=DB.projects.filter(function(x){return String(x.id)===S.modal})[0],pr=+v("ap"),d=+v("ad");
+ if(!pr||!d){S.err=t("errMiss");return R()}
+ if(p.apps.length>=15){S.err=t("closedMsg");return R()}
+ if(p.apps.some(function(a){return a.user===S.user.id}))return;
+ p.apps.push({user:S.user.id,name:S.user.name,price:pr,days:d,text:v("at"),st:"pending"});S.modal=null;S.err="";R();toast(t("sentOk"))}
+function applicants(id){var p=DB.projects.filter(function(x){return String(x.id)===id})[0];if(!p)return"";
+ return '<div class="card" style="border-color:var(--p)"><h3>'+esc(p.title)+'</h3>'+(p.apps.length?p.apps.slice(0,15).map(function(a,i){return '<div class="row" style="padding:8px 0;border-top:1px solid var(--bd)"><span>'+esc(a.name)+'<br><span class="mut">৳'+bn(a.price)+' · '+bn(a.days)+'</span></span>'+(a.st==="pending"?'<span><button class="btn sm" onclick="dec('+p.id+','+i+',\'accepted\')">'+t("accept")+'</button> <button class="btn alt sm" onclick="dec('+p.id+','+i+',\'rejected\')">'+t("reject")+'</button></span>':'<span class="chip">'+t(a.st)+'</span>')+'</div>'}).join(""):'<p class="mut">'+t("noApplicants")+'</p>')+'<button class="btn alt" onclick="S.modal=null;R()">'+t("back")+'</button></div>'}
+function dec(pid,i,s){DB.projects.filter(function(x){return x.id===pid})[0].apps[i].st=s;R()}
+function delP(id){DB.projects=DB.projects.filter(function(p){return p.id!==id});R()}
+function pub(){var ti=v("pt"),b=+v("pb"),d=v("pd");if(!ti||!b||!d){S.err=t("errMiss");return R()}
+ DB.projects.push({id:nid++,title:ti,cat:+v("pc"),budget:b,deadline:d,owner:S.user.id,ownerName:S.user.name,apps:[]});S.err="";S.tab="myp";R();toast(t("published"))}
+(function(){var tm;function k(on){clearTimeout(tm);tm=setTimeout(function(){document.body.classList.toggle("kb",on)},on?0:150)}
+document.addEventListener("focusin",function(e){var x=e.target;if(x.tagName==="TEXTAREA"||(x.tagName==="INPUT"&&x.type!=="checkbox"))k(true)});
+document.addEventListener("focusout",function(){k(false)})})();
+R();
+</script></body></html>
