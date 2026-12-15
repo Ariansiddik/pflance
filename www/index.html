@@ -84,7 +84,15 @@ status:["Status","অবস্থা"],stOpen:["Open","খোলা"],stClosed:[
 noMsg:["No conversations yet. Chat opens after a proposal is accepted.","এখনো কোনো কথোপকথন নেই। প্রস্তাব গৃহীত হলে চ্যাট চালু হবে।"],
 language:["Language","ভাষা"],logout:["Log out","লগ আউট"],theme:["Dark mode","ডার্ক মোড"],
 wallet:["Payments use bKash and Nagad with escrow. Connect a merchant gateway to go live.","পেমেন্ট হবে বিকাশ ও নগদে, এসক্রো সহ। চালু করতে মার্চেন্ট গেটওয়ে যুক্ত করুন।"],
-by:["by","দ্বারা"],tk:["৳","৳"]
+by:["by","দ্বারা"],tk:["৳","৳"],
+actMob:["Enter an active mobile number","একটি সচল মোবাইল নাম্বার দিন"],
+tools:["Account tools","অ্যাকাউন্ট টুল"],delAcc:["Delete account","অ্যাকাউন্ট ডিলেট"],
+delWarn:["This permanently deletes your account and your projects. It cannot be undone. Enter your password to confirm.","এটি আপনার অ্যাকাউন্ট ও কাজগুলো চিরতরে মুছে দেবে। এটি ফেরানো যাবে না। নিশ্চিত করতে পাসওয়ার্ড দিন।"],
+delConfirm:["Yes, delete my account","হ্যাঁ, আমার অ্যাকাউন্ট মুছুন"],errDelPass:["Wrong password.","পাসওয়ার্ড ভুল।"],delDone:["Account deleted","অ্যাকাউন্ট মুছে ফেলা হয়েছে"],
+info:["Account information","অ্যাকাউন্ট তথ্য"],acctype:["Account type","অ্যাকাউন্টের ধরন"],
+payAcc:["Payment accounts","পেমেন্ট অ্যাকাউন্ট"],addPay:["Add account","অ্যাকাউন্ট যোগ করুন"],payType:["Type","ধরন"],payNum:["Account number","অ্যাকাউন্ট নম্বর"],payName:["Account name (optional)","অ্যাকাউন্টের নাম (ঐচ্ছিক)"],
+noPay:["No payment account added yet.","এখনো কোনো পেমেন্ট অ্যাকাউন্ট যোগ করা হয়নি।"],paySafe:["Never enter a PIN or OTP here.","এখানে কখনো পিন বা ওটিপি দেবেন না।"],other:["Other merchant","অন্য মার্চেন্ট"],
+errPay:["Enter a valid 11-digit number starting with 01.","০১ দিয়ে শুরু ১১ সংখ্যার সঠিক নম্বর দিন।"],paySaved:["Account added","অ্যাকাউন্ট যোগ হয়েছে"],rm:["Remove","সরান"]
 };
 var S={lang:"bn",role:null,step:0,authMode:null,user:null,tab:"home",modal:null,q:"",cat:"",otpSent:false,draft:{},err:""};
 var DB={users:[],projects:[
@@ -95,8 +103,8 @@ var DB={users:[],projects:[
 for(var i=0;i<15;i++)DB.projects[1].apps.push({user:"x"+i,name:"Designer "+(i+1),price:2000,days:5,text:"",st:"pending"});
 for(var j=0;j<12;j++)DB.projects[2].apps.push({user:"y"+j,name:"Designer "+(j+1),price:4000,days:7,text:"",st:"pending"});
 var nid=10;
-try{var sv=JSON.parse(localStorage.getItem("pf")||"{}");if(sv.lang)S.lang=sv.lang;if(sv.role)S.role=sv.role;if(sv.step)S.step=sv.step;if(sv.u)DB.users=sv.u}catch(e){}
-function save(){try{localStorage.setItem("pf",JSON.stringify({lang:S.lang,role:S.role,step:S.step,u:DB.users.map(function(u){return {name:u.name,mobile:u.mobile,email:u.email,pass:u.pass,role:u.role}})}))}catch(e){}}
+try{var sv=JSON.parse(localStorage.getItem("pf")||"{}");if(sv.lang)S.lang=sv.lang;if(sv.role)S.role=sv.role;if(sv.step)S.step=sv.step;if(sv.u)DB.users=sv.u.map(function(x,i){x.id=x.id||"u"+i+"_"+Date.now();return x})}catch(e){}
+function save(){try{localStorage.setItem("pf",JSON.stringify({lang:S.lang,role:S.role,step:S.step,u:DB.users.map(function(u){return {id:u.id,name:u.name,mobile:u.mobile,email:u.email,pass:u.pass,role:u.role,pay:u.pay||[]}})}))}catch(e){}}
 var L=function(){return S.lang==="bn"?1:0};
 function t(k,v){var s=T[k][L()];if(v)for(var x in v)s=s.split("{"+x+"}").join(v[x]);return s}
 function bn(n){n=String(n);return S.lang==="bn"?n.replace(/\d/g,function(d){return "০১২৩৪৫৬৭৮৯"[d]}):n}
@@ -130,6 +138,7 @@ function signupForm(){var d=S.draft;
  return '<h2>'+t("signup")+' · '+t(S.role==="client"?"client":"free")+'</h2>'
  +'<label>'+t("name")+'</label><input id="n" autocomplete="name" value="'+esc(d.name||"")+'">'
  +'<label>'+t("mobile")+'</label><input id="m" inputmode="tel" autocomplete="tel" placeholder="+8801XXXXXXXXX" value="'+esc(d.mobile||"")+'">'
+ +'<p style="color:#e5252a;font-weight:600;margin:-8px 0 12px;font-size:14px">'+t("actMob")+'</p>'
  +'<label>'+t("email")+'</label><input id="e" type="email" autocomplete="email" value="'+esc(d.email||"")+'">'
  +'<label>'+t("pass")+'</label><input id="p" type="password" autocomplete="new-password">'
  +'<label>'+t("pass2")+'</label><input id="p2" type="password" autocomplete="new-password">'
@@ -160,7 +169,7 @@ function doLogin(){var i=v("li"),p=document.getElementById("lp").value;
 function enter(u){S.user=u;S.role=u.role;S.tab="home";S.err="";save();R()}
 function logout(){S.user=null;S.step=2;save();R()}
 function tabs(){return S.role==="client"?[["home","home"],["myp","myp"],["post","post"],["msgs","msgs"],["prof","prof"]]:[["home","home"],["explore","explore"],["apps","apps"],["msgs","msgs"],["prof","prof"]]}
-function tab(k){S.tab=k;S.modal=null;R()}
+function tab(k){S.tab=k;S.modal=null;S.err="";R()}
 function shell(){var nav='<nav>'+tabs().map(function(x){return '<button class="'+(S.tab===x[0]?"on":"")+'" onclick="tab(\''+x[0]+'\')"><svg viewBox="0 0 24 24">'+ICON[x[1]]+'</svg>'+t(x[1])+'</button>'}).join("")+'</nav>';
  return '<div class="wrap">'+logo()+screen()+'</div>'+nav}
 function pstat(p){return p.apps.length>=15?'<span class="chip full">'+t("full")+'</span>':'<span class="chip">'+t("stOpen")+'</span>'}
@@ -177,11 +186,33 @@ function screen(){var u=S.user,k=S.tab,c=S.role==="client",h="";
  else if(k==="myp"){var mp2=mineP();h='<h2>'+t("myp")+'</h2>'+(mp2.length?mp2.map(function(p){return pcard(p,'<span><button class="btn alt sm" onclick="S.modal=\''+p.id+'\';R()">'+bn(p.apps.length)+' ▸</button> <button class="btn alt sm" onclick="delP('+p.id+')">'+t("del")+'</button></span>')}).join(""):'<p class="empty">'+t("noProj")+'</p>')+(S.modal?applicants(S.modal):"")}
  else if(k==="post"){h='<h2>'+t("post")+'</h2><label>'+t("title")+'</label><input id="pt"><label>'+t("cat")+'</label><select id="pc">'+CATS.map(function(x,i){return '<option value="'+i+'">'+cname(i)+'</option>'}).join("")+'</select><label>'+t("budget")+'</label><input id="pb" type="number" min="100"><label>'+t("deadline")+'</label><input id="pd" type="date"><label>'+t("desc")+'</label><textarea id="px" rows="3"></textarea>'+err()+'<button class="btn" onclick="pub()">'+t("publish")+'</button>'}
  else if(k==="msgs"){h='<h2>'+t("msgs")+'</h2><p class="empty">'+t("noMsg")+'</p>'}
- else{h='<h2>'+esc(u.name)+'</h2><p class="mut">'+t(c?"client":"free")+' · '+esc(u.mobile)+'</p>'+langSw()+'<div class="row" style="margin-top:12px"><span class="mut">'+t("theme")+'</span><button class="btn alt sm" onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme===\'dark\'?\'light\':\'dark\'">◐</button></div><div class="card mut" style="margin-top:16px">'+t("wallet")+'</div><button class="btn alt" onclick="logout()">'+t("logout")+'</button>'}
+ else{h=profile()}
  return h}
 function list(){var q=S.q.toLowerCase(),r=DB.projects.filter(function(p){return (!q||p.title.toLowerCase().indexOf(q)>-1||cname(p.cat).toLowerCase().indexOf(q)>-1)&&(S.cat===""||String(p.cat)===S.cat)});
  return r.map(function(p){var mine=p.apps.some(function(a){return a.user===S.user.id}),f=p.apps.length>=15;return pcard(p,'<button class="btn sm" '+(mine||f?"disabled":"")+' onclick="S.modal=\''+p.id+'\';R()">'+(mine?t("applied"):f?t("full"):t("apply"))+'</button>')}).join("")||'<p class="empty">—</p>'}
 function fl(){document.getElementById("list").innerHTML=list()}
+function ptn(y){return y==="bKash"?(S.lang==="bn"?"বিকাশ":"bKash"):y==="Nagad"?(S.lang==="bn"?"নগদ":"Nagad"):t("other")}
+function toggleTheme(){var e=document.documentElement;e.dataset.theme=e.dataset.theme==="dark"?"light":"dark"}
+function irow(l,x){return '<div style="padding:6px 0"><div class="mut">'+l+'</div><div>'+esc(x)+'</div></div>'}
+function profile(){var u=S.user,pay=u.pay||[],h='<h2>'+esc(u.name)+'</h2>';
+ h+='<h3 style="margin-top:18px">'+t("tools")+'</h3><div class="card">'+langSw()+'<div class="row" style="margin-top:12px"><span class="mut">'+t("theme")+'</span><button class="btn alt sm" onclick="toggleTheme()">◐</button></div><button class="btn alt" onclick="S.modal=\'del\';S.err=\'\';R()">🗑 '+t("delAcc")+'</button></div>';
+ if(S.modal==="del")h+=delBox();
+ h+='<h3 style="margin-top:18px">'+t("info")+'</h3><div class="card">'+irow(t("name"),u.name)+irow(t("mobile"),u.mobile)+irow(t("email"),u.email)+irow(t("acctype"),t(u.role==="client"?"client":"free"))+'</div>';
+ h+='<h3 style="margin-top:18px">'+t("payAcc")+'</h3><div class="card">'+(pay.length?pay.map(function(a,i){return '<div class="row" style="padding:8px 0;border-top:1px solid var(--bd)"><span><b>'+ptn(a.ty)+'</b> '+esc(a.n)+(a.l?'<br><span class="mut">'+esc(a.l)+'</span>':'')+'</span><button class="btn alt sm" onclick="rmPay('+i+')">'+t("rm")+'</button></div>'}).join(""):'<p class="mut" style="margin:0">'+t("noPay")+'</p>')
+ +'<label style="display:block;margin-top:12px">'+t("payType")+'</label><select id="payT"><option value="bKash">'+ptn("bKash")+'</option><option value="Nagad">'+ptn("Nagad")+'</option><option value="Other">'+ptn("Other")+'</option></select>'
+ +'<label>'+t("payNum")+'</label><input id="payN" inputmode="tel" placeholder="01XXXXXXXXX"><label>'+t("payName")+'</label><input id="payL">'
+ +'<p style="color:#e5252a;font-size:14px;margin:0">'+t("paySafe")+'</p>'+(S.modal==="del"?"":err())+'<button class="btn" onclick="addPay()">'+t("addPay")+'</button></div>';
+ return h+'<div class="card mut">'+t("wallet")+'</div><button class="btn alt" onclick="logout()">'+t("logout")+'</button>'}
+function addPay(){var ty=v("payT"),n=v("payN").replace(/\s/g,""),l=v("payL");
+ if(ty!=="Other"&&!/^01[3-9]\d{8}$/.test(n)){S.err=t("errPay");return R()}
+ if(ty==="Other"&&n.length<3){S.err=t("errMiss");return R()}
+ (S.user.pay=S.user.pay||[]).push({ty:ty,n:n,l:l});S.err="";save();R();toast(t("paySaved"))}
+function rmPay(i){S.user.pay.splice(i,1);save();R()}
+function delBox(){return '<div class="card" style="border-color:#d00000"><p style="color:#d00000;font-weight:600;margin-top:0">'+t("delWarn")+'</p><input id="dp" type="password" autocomplete="current-password" placeholder="'+t("pass")+'">'+err()+'<button class="btn" style="background:#d00000" onclick="delAcc()">'+t("delConfirm")+'</button><button class="btn alt" onclick="S.modal=null;S.err=\'\';R()">'+t("back")+'</button></div>'}
+function delAcc(){if(document.getElementById("dp").value!==S.user.pass){S.err=t("errDelPass");return R()}
+ var id=S.user.id;DB.users=DB.users.filter(function(x){return x.id!==id});DB.projects=DB.projects.filter(function(x){return x.owner!==id});
+ DB.projects.forEach(function(x){x.apps=x.apps.filter(function(a){return a.user!==id})});
+ S.user=null;S.modal=null;S.err="";S.step=0;save();R();toast(t("delDone"))}
 function applyModal(){var p=DB.projects.filter(function(x){return String(x.id)===S.modal})[0];if(!p)return"";
  return '<div class="card" style="border-color:var(--p)"><h3>'+esc(p.title)+'</h3><label>'+t("price")+'</label><input id="ap" type="number" min="100"><label>'+t("days")+'</label><input id="ad" type="number" min="1"><label>'+t("cover")+'</label><textarea id="at" rows="3"></textarea>'+err()+'<button class="btn" onclick="submitApp()">'+t("send")+'</button><button class="btn alt" onclick="S.modal=null;S.err=\'\';R()">'+t("back")+'</button></div>'}
 function submitApp(){var p=DB.projects.filter(function(x){return String(x.id)===S.modal})[0],pr=+v("ap"),d=+v("ad");
