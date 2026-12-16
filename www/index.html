@@ -267,4 +267,76 @@ document.addEventListener("focusin",function(e){var x=e.target;if(x.tagName==="T
 document.addEventListener("focusout",function(){k(false)})})();
 try{var th=localStorage.getItem("pft");if(th)document.documentElement.dataset.theme=th}catch(e){}
 R();
-</script></body></html>
+</script><script>
+/* PFlance backend (Supabase). Overrides the local demo data layer. */
+var SB="https://wuwipfscakelgdrhcsco.supabase.co",KEY="sb_publishable_ibSgO8gduPw798ZwNpgIOg_MqE6KevW",TOK=null;
+var DEMO=DB.projects.map(function(p){p.id="d"+p.id;return p});
+Object.assign(T,{
+errNet:["Could not reach the server. Check your internet and try again.","সার্ভারে সংযোগ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।"],
+errConf:["Account created. Please confirm your email, then log in.","অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল নিশ্চিত করে লগইন করুন।"],
+errSusp:["This account is suspended. Contact PFlance support.","এই অ্যাকাউন্ট স্থগিত করা হয়েছে। PFlance সাপোর্টে যোগাযোগ করুন।"],
+demoNote:["This is a demo project. Apply to a real project instead.","এটি ডেমো কাজ। আসল কাজে আবেদন করুন।"]});
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function setTok(j){TOK={access_token:j.access_token,refresh_token:j.refresh_token,uid:j.user.id};ls("pfs",{r:j.refresh_token})}
+function api(path,o){o=o||{};var h={apikey:KEY,"Content-Type":"application/json"};if(TOK&&TOK.access_token&&!o.anon)h.Authorization="Bearer "+TOK.access_token;if(o.prefer)h.Prefer=o.prefer;
+ return fetch(SB+path,{method:o.m||"GET",headers:h,body:o.b?JSON.stringify(o.b):undefined}).then(function(r){return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(e){}
+  if(!r.ok)throw {status:r.status,msg:(j&&(j.msg||j.message||j.error_description||j.error))||x||"error"};return j})},function(){throw {msg:"net"}})
+ .catch(function(e){if(e.status===401&&TOK&&TOK.refresh_token&&!o.retry&&!o.anon){o.retry=1;return refresh().then(function(){return api(path,o)})}throw e})}
+function refresh(){return api("/auth/v1/token?grant_type=refresh_token",{m:"POST",anon:1,b:{refresh_token:TOK.refresh_token}}).then(setTok)}
+function busy(on){var b=document.querySelectorAll("button.btn");for(var i=0;i<b.length;i++)b[i].disabled=on}
+function fail(e){busy(0);var m;if(e&&e.msg==="suspended"){TOK=null;ls("pfs",null);S.user=null;m=t("errSusp")}else if(e&&e.msg==="net")m=t("errNet");else if(!S.user&&S.authMode==="login")m=t("errLogin");else m=(e&&e.msg)||t("errNet");
+ if(S.user){toast(m)}else{S.err=m;R()}}
+function loadAll(){var id=TOK.uid;return Promise.all([api("/rest/v1/profiles?id=eq."+id),api("/rest/v1/projects?order=id.asc"),api("/rest/v1/applications?order=id.asc"),api("/rest/v1/pay_accounts?order=id.asc")]).then(function(r){
+ var p=r[0][0];if(!p)throw {msg:"net"};if(p.suspended)throw {msg:"suspended"};
+ S.user={id:p.id,name:p.name,mobile:p.mobile,email:p.email,role:p.role,addr:p.address,bio:p.bio,avatar:p.avatar,banner:p.banner,pay:r[3].map(function(x){return {id:x.id,ty:x.ty,n:x.num,l:x.label}})};
+ var ap=r[2];DB.projects=DEMO.concat(r[1].map(function(x){var a=ap.filter(function(q){return q.project_id===x.id}).map(function(q){return {id:q.id,user:q.freelancer,name:q.freelancer_name,price:q.price,days:q.days,text:q.cover,st:q.status}});while(a.length<x.app_count)a.push({user:"-",name:"",price:0,days:0,st:"hidden"});
+  return {id:x.id,title:x.title,cat:x.cat,budget:x.budget,deadline:x.deadline,owner:x.owner,ownerName:x.owner_name,apps:a}}))})}
+function enterApp(){S.role=S.user.role==="freelancer"?"freelancer":"client";S.tab="home";S.err="";S.modal=null;busy(0);save();R()}
+function save(){try{localStorage.setItem("pf",JSON.stringify({lang:S.lang,role:S.role,step:S.step}))}catch(e){}}
+function sendOtp(){var d={name:v("n"),mobile:v("m").replace(/\s/g,""),email:v("e"),pass:v("p"),p2:v("p2"),el:document.getElementById("el").checked};S.draft=d;
+ if(!d.name||!d.email||!d.el){S.err=t("errMiss");return R()}
+ if(!/^\+8801[3-9]\d{8}$/.test(d.mobile)){S.err=t("errMob");return R()}
+ if(d.pass.length<8){S.err=t("errPassLen");return R()}
+ if(d.pass!==d.p2){S.err=t("errPassMatch");return R()}
+ S.authMode="signup";busy(1);
+ api("/rest/v1/rpc/account_exists",{m:"POST",anon:1,b:{m:d.mobile,e:d.email}}).then(function(role){
+  if(role){S.err=t("errDup",{r:t(role==="client"?"client":"free")});busy(0);return R()}
+  return api("/auth/v1/signup",{m:"POST",anon:1,b:{email:d.email,password:d.pass,data:{name:d.name,mobile:d.mobile,role:S.role==="client"?"client":"freelancer"}}}).then(function(j){
+   if(!j||!j.access_token){S.err=t("errConf");S.draft={};busy(0);return R()}
+   setTok(j);return loadAll().then(enterApp)})}).catch(fail)}
+function doLogin(){var i=v("li").replace(/\s/g,""),p=document.getElementById("lp").value;if(!i||!p){S.err=t("errMiss");return R()}
+ if(/^01\d{9}$/.test(i))i="+88"+i;if(/^8801\d{9}$/.test(i))i="+"+i;S.authMode="login";busy(1);
+ (i.indexOf("@")>-1?Promise.resolve(i):api("/rest/v1/rpc/email_for_login",{m:"POST",anon:1,b:{p:i}})).then(function(em){if(!em)throw {status:400,msg:"x"};
+  return api("/auth/v1/token?grant_type=password",{m:"POST",anon:1,b:{email:em,password:p}})}).then(function(j){setTok(j);return loadAll().then(enterApp)}).catch(fail)}
+function logout(){TOK=null;ls("pfs",null);S.user=null;S.step=2;DB.projects=DEMO.slice();save();R()}
+function tab(k){S.tab=k;S.modal=null;S.err="";R();if(S.user&&TOK)loadAll().then(function(){var a=(document.activeElement||{}).tagName||"";if(!/INPUT|TEXTAREA|SELECT/.test(a))R()}).catch(function(){})}
+function list(){var q=S.q.toLowerCase(),r=DB.projects.slice().reverse().filter(function(p){return (!q||p.title.toLowerCase().indexOf(q)>-1||cname(p.cat).toLowerCase().indexOf(q)>-1)&&(S.cat===""||String(p.cat)===S.cat)});
+ return r.map(function(p){var mine=p.apps.some(function(a){return a.user===S.user.id}),f=p.apps.length>=15;return pcard(p,'<button class="btn sm" '+(mine||f?"disabled":"")+' onclick="S.modal=\''+p.id+'\';R()">'+(mine?t("applied"):f?t("full"):t("apply"))+'</button>')}).join("")||'<p class="empty">—</p>'}
+function pub(){var ti=v("pt"),b=+v("pb"),d=v("pd");if(!ti||!b||!d){S.err=t("errMiss");return R()}busy(1);
+ api("/rest/v1/projects",{m:"POST",prefer:"return=minimal",b:{owner:S.user.id,title:ti,cat:+v("pc"),budget:b,deadline:d,description:v("px")}}).then(loadAll).then(function(){S.err="";S.tab="myp";busy(0);R();toast(t("published"))}).catch(fail)}
+function submitApp(){var p=DB.projects.filter(function(x){return String(x.id)===S.modal})[0],pr=+v("ap"),d=+v("ad");
+ if(!p||!pr||!d){S.err=t("errMiss");return R()}
+ if(p.owner==="seed"){S.err=t("demoNote");return R()}
+ busy(1);api("/rest/v1/rpc/apply_to_project",{m:"POST",b:{p_project:p.id,p_price:pr,p_days:d,p_cover:v("at")}}).then(loadAll).then(function(){S.modal=null;S.err="";busy(0);R();toast(t("sentOk"))}).catch(function(e){
+  if(e.msg&&/full/.test(e.msg)){S.err=t("closedMsg");return loadAll().then(function(){busy(0);R()}).catch(fail)}
+  if(e.msg&&/already/.test(e.msg)){S.modal=null;return loadAll().then(function(){busy(0);R()}).catch(fail)}fail(e)})}
+function dec(pid,i,s){var p=DB.projects.filter(function(x){return x.id===pid})[0],a=p&&p.apps[i];if(!a||!a.id)return;
+ api("/rest/v1/applications?id=eq."+a.id,{m:"PATCH",prefer:"return=minimal",b:{status:s}}).then(function(){a.st=s;R()}).catch(fail)}
+function delP(id){api("/rest/v1/projects?id=eq."+id,{m:"DELETE"}).then(function(){DB.projects=DB.projects.filter(function(p){return p.id!==id});R()}).catch(fail)}
+function saveAcc(){var n=v("an"),a=v("aa"),b=v("bio");if(!n){S.err=t("errMiss");return R()}
+ api("/rest/v1/profiles?id=eq."+S.user.id,{m:"PATCH",prefer:"return=minimal",b:{name:n,address:a,bio:b}}).then(function(){S.user.name=n;S.user.addr=a;S.user.bio=b;S.err="";R();toast(t("bioSaved"))}).catch(fail)}
+function chPass(){var cp=document.getElementById("cp").value,np=document.getElementById("np").value;if(np.length<8){S.err=t("errPassLen");return R()}busy(1);
+ api("/auth/v1/token?grant_type=password",{m:"POST",anon:1,b:{email:S.user.email,password:cp}}).then(function(j){setTok(j);return api("/auth/v1/user",{m:"PUT",b:{password:np}})}).then(function(){S.err="";busy(0);R();toast(t("passSaved"))}).catch(function(e){busy(0);S.err=e.msg==="net"?t("errNet"):e.status===400?t("errCur"):e.msg;R()})}
+function delAcc(){var pw=document.getElementById("dp").value;busy(1);
+ api("/auth/v1/token?grant_type=password",{m:"POST",anon:1,b:{email:S.user.email,password:pw}}).then(function(j){setTok(j);return api("/rest/v1/rpc/delete_my_account",{m:"POST",b:{}})}).then(function(){TOK=null;ls("pfs",null);S.user=null;S.modal=null;S.err="";S.step=0;DB.projects=DEMO.slice();save();busy(0);R();toast(t("delDone"))}).catch(function(e){busy(0);S.err=e.msg==="net"?t("errNet"):e.status===400?t("errDelPass"):e.msg;R()})}
+function addPay(){var ty=v("payT"),n=v("payN").replace(/\s/g,""),l=v("payL");
+ if(ty!=="Other"&&!(ty==="Rocket"?/^01[3-9]\d{8,9}$/:/^01[3-9]\d{8}$/).test(n)){S.err=t("errPay");return R()}
+ if(ty==="Other"&&n.length<3){S.err=t("errMiss");return R()}
+ api("/rest/v1/pay_accounts",{m:"POST",prefer:"return=representation",b:{owner:S.user.id,ty:ty,num:n,label:l}}).then(function(r){S.user.pay.push({id:r[0].id,ty:ty,n:n,l:l});S.err="";R();toast(t("paySaved"))}).catch(fail)}
+function rmPay(i){var a=S.user.pay[i];api("/rest/v1/pay_accounts?id=eq."+a.id,{m:"DELETE"}).then(function(){S.user.pay.splice(i,1);R()}).catch(fail)}
+function pickImg(kind){var i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=function(){var f=i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){
+ var a=kind==="avatar",W=a?240:900,H=a?240:300,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),s=Math.max(W/im.width,H/im.height),w=im.width*s,h=im.height*s;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+ var d=c.toDataURL("image/jpeg",0.75),b={};b[kind]=d;api("/rest/v1/profiles?id=eq."+S.user.id,{m:"PATCH",prefer:"return=minimal",b:b}).then(function(){S.user[kind]=d;R()}).catch(fail)};im.src=r.result};r.readAsDataURL(f)};i.click()}
+(function(){var s=ls("pfs");if(s&&s.r){TOK={refresh_token:s.r};refresh().then(loadAll).then(enterApp).catch(function(){TOK=null;ls("pfs",null);R()})}})();
+</script>
+</body></html>
