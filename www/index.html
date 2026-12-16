@@ -169,7 +169,7 @@ function loginForm(){return '<h2>'+t("login")+' · '+t(S.role==="client"?"client
  +'<label>'+t("pass")+'</label><input id="lp" type="password" autocomplete="current-password">'
  +'<label style="display:flex;gap:8px;font-weight:400"><input type="checkbox" style="width:20px;margin:2px 0" onchange="document.getElementById(\'lp\').type=this.checked?\'text\':\'password\'">'+t("show")+'</label>'
  +'<label style="display:flex;gap:8px;font-weight:400"><input type="checkbox" checked style="width:20px;margin:2px 0">'+t("remember")+'</label>'
- +'<p class="mut"><a href="#" style="color:var(--pd)" onclick="toast(\'SMS reset code sent\');return false">'+t("forgot")+'</a></p>'+err()
+ +'<p class="mut"><a href="#" style="color:var(--pd)" onclick="S.authMode=\'reset\';S.rs={stage:1};S.err=\'\';R();return false">'+t("forgot")+'</a></p>'+err()
  +'<button class="btn" onclick="doLogin()">'+t("login")+'</button><button class="btn alt" onclick="go(2)">'+t("back")+'</button>'}
 function doLogin(){var i=v("li"),p=document.getElementById("lp").value;
  var u=DB.users.filter(function(x){return (x.email===i||x.mobile===i)&&x.pass===p})[0];
@@ -225,7 +225,7 @@ function accBody(u){return '<label>'+t("name")+'</label><input id="an" value="'+
  +'<label>'+t("bio")+'</label><textarea id="bio" rows="2" maxlength="300" placeholder="'+t("bioPh")+'">'+esc(u.bio||"")+'</textarea>'
  +'<button class="btn sm" onclick="saveAcc()">'+t("saveBio")+'</button>'
  +'<h3 style="margin:20px 0 4px;font-size:17px">'+t("chPass")+'</h3><label>'+t("curPass")+'</label><input id="cp" type="password" autocomplete="current-password"><label>'+t("newPass")+'</label><input id="np" type="password" autocomplete="new-password"><p class="mut" style="margin:-8px 0 8px">'+t("strong")+'</p>'+(S.modal==="del"?"":err())+'<button class="btn sm" onclick="chPass()">'+t("saveBio")+'</button>'
- +'<button class="btn" style="background:#ffe0e0;color:#b00020" onclick="S.modal=\'del\';S.err=\'\';R()">'+t("delAcc")+'</button>'+(S.modal==="del"?delBox():"")}
+ +'<button class="btn" style="background:#ffe0e0;color:#b00020" onclick="S.modal=\'del\';S.err=\'\';R()">'+t("delAcc")+'</button>'+(S.modal==="del"?delBox():"")+'<button class="btn alt" onclick="addAccount()">+ '+t("addAcct")+'</button>'}
 function saveAcc(){var n=v("an");if(!n){S.err=t("errMiss");return R()}S.user.name=n;S.user.addr=v("aa");S.user.bio=v("bio");S.err="";save();R();toast(t("bioSaved"))}
 function chPass(){if(document.getElementById("cp").value!==S.user.pass){S.err=t("errCur");return R()}var np=document.getElementById("np").value;if(np.length<8){S.err=t("errPassLen");return R()}S.user.pass=np;S.err="";save();R();toast(t("passSaved"))}
 function langBody(){return '<button class="opt '+(S.lang==="bn"?"on":"")+'" onclick="setL(\'bn\')"><b>বাংলা</b></button><button class="opt '+(S.lang==="en"?"on":"")+'" onclick="setL(\'en\')"><b>English</b></button>'}
@@ -277,7 +277,7 @@ errConf:["Account created. Please confirm your email, then log in.","অ্য�
 errSusp:["This account is suspended. Contact PFlance support.","এই অ্যাকাউন্ট স্থগিত করা হয়েছে। PFlance সাপোর্টে যোগাযোগ করুন।"],
 demoNote:["This is a demo project. Apply to a real project instead.","এটি ডেমো কাজ। আসল কাজে আবেদন করুন।"]});
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
-function setTok(j){TOK={access_token:j.access_token,refresh_token:j.refresh_token,uid:j.user.id};ls("pfs",{r:j.refresh_token})}
+function setTok(j){TOK={access_token:j.access_token,refresh_token:j.refresh_token,uid:j.user.id}}
 function api(path,o){o=o||{};var h={apikey:KEY,"Content-Type":"application/json"};if(TOK&&TOK.access_token&&!o.anon)h.Authorization="Bearer "+TOK.access_token;if(o.prefer)h.Prefer=o.prefer;
  return fetch(SB+path,{method:o.m||"GET",headers:h,body:o.b?JSON.stringify(o.b):undefined}).then(function(r){return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(e){}
   if(!r.ok)throw {status:r.status,msg:(j&&(j.msg||j.message||j.error_description||j.error))||x||"error"};return j})},function(){throw {msg:"net"}})
@@ -288,7 +288,7 @@ function fail(e){busy(0);var m;if(e&&e.msg==="suspended"){TOK=null;ls("pfs",null
  if(S.user){toast(m)}else{S.err=m;R()}}
 function loadAll(){var id=TOK.uid;return Promise.all([api("/rest/v1/profiles?id=eq."+id),api("/rest/v1/projects?order=id.asc"),api("/rest/v1/applications?order=id.asc"),api("/rest/v1/pay_accounts?order=id.asc")]).then(function(r){
  var p=r[0][0];if(!p)throw {msg:"net"};if(p.suspended)throw {msg:"suspended"};
- S.user={id:p.id,name:p.name,mobile:p.mobile,email:p.email,role:p.role,addr:p.address,bio:p.bio,avatar:p.avatar,banner:p.banner,pay:r[3].map(function(x){return {id:x.id,ty:x.ty,n:x.num,l:x.label}})};
+ S.user={id:p.id,name:p.name,mobile:p.mobile,email:p.email,role:p.role,isAdmin:!!p.is_admin,addr:p.address,bio:p.bio,avatar:p.avatar,banner:p.banner,pay:r[3].map(function(x){return {id:x.id,ty:x.ty,n:x.num,l:x.label}})};
  var ap=r[2];DB.projects=DEMO.concat(r[1].map(function(x){var a=ap.filter(function(q){return q.project_id===x.id}).map(function(q){return {id:q.id,user:q.freelancer,name:q.freelancer_name,price:q.price,days:q.days,text:q.cover,st:q.status}});while(a.length<x.app_count)a.push({user:"-",name:"",price:0,days:0,st:"hidden"});
   return {id:x.id,title:x.title,cat:x.cat,budget:x.budget,deadline:x.deadline,owner:x.owner,ownerName:x.owner_name,apps:a}}))})}
 function enterApp(){S.role=S.user.role==="freelancer"?"freelancer":"client";S.tab="home";S.err="";S.modal=null;busy(0);save();R()}
@@ -337,6 +337,70 @@ function rmPay(i){var a=S.user.pay[i];api("/rest/v1/pay_accounts?id=eq."+a.id,{m
 function pickImg(kind){var i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=function(){var f=i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){
  var a=kind==="avatar",W=a?240:900,H=a?240:300,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),s=Math.max(W/im.width,H/im.height),w=im.width*s,h=im.height*s;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);
  var d=c.toDataURL("image/jpeg",0.75),b={};b[kind]=d;api("/rest/v1/profiles?id=eq."+S.user.id,{m:"PATCH",prefer:"return=minimal",b:b}).then(function(){S.user[kind]=d;R()}).catch(fail)};im.src=r.result};r.readAsDataURL(f)};i.click()}
-(function(){var s=ls("pfs");if(s&&s.r){TOK={refresh_token:s.r};refresh().then(loadAll).then(enterApp).catch(function(){TOK=null;ls("pfs",null);R()})}})();
+Object.assign(T,{addAcct:["Add account","অ্যাকাউন্ট যোগ করুন"]});
+function loginForm(){if(S.authMode==="reset")return resetForm();var d=S.draft||{},pv=(ls("pfu")||{}).i||"";return '<h2>'+t("login")+' · '+t(S.role==="client"?"client":"free")+'</h2>'
+ +'<label>'+t("idf")+'</label><input id="li" autocomplete="username" value="'+esc(d.li||pv)+'">'
+ +'<label>'+t("pass")+'</label><input id="lp" type="password" autocomplete="current-password">'
+ +'<label style="display:flex;gap:8px;font-weight:400"><input type="checkbox" style="width:20px;margin:2px 0" onchange="document.getElementById(\'lp\').type=this.checked?\'text\':\'password\'">'+t("show")+'</label>'
+ +'<label style="display:flex;gap:8px;font-weight:400"><input id="rm" type="checkbox" checked style="width:20px;margin:2px 0">'+t("remember")+'</label>'
+ +'<p class="mut"><a href="#" style="color:var(--pd)" onclick="S.authMode=\'reset\';S.rs={stage:1};S.err=\'\';R();return false">'+t("forgot")+'</a></p>'+err()
+ +'<button class="btn" onclick="doLogin()">'+t("login")+'</button><button class="btn alt" onclick="go(2)">'+t("back")+'</button>'}
+var _doLogin=doLogin;doLogin=function(){var r=document.getElementById("rm"),i=v("li");ls("pfu",r&&r.checked&&i?{i:i}:null);_doLogin()};
+function addAccount(){TOK=null;ls("pfs",null);S.user=null;S.role=null;S.step=1;S.draft={};S.authMode=null;S.err="";S.modal=null;S.sec=null;DB.projects=DEMO.slice();save();R()}
+Object.assign(T,{
+resetT:["Reset password","পাসওয়ার্ড রিসেট"],sendCode:["Send code","কোড পাঠান"],
+resetHint1:["Enter your email or mobile number. We will email you a code.","আপনার ইমেইল বা মোবাইল নম্বর দিন। ইমেইলে একটি কোড পাঠানো হবে।"],
+codeSent:["Code sent. Check your email (and spam folder).","কোড পাঠানো হয়েছে। ইমেইল (এবং স্প্যাম ফোল্ডার) দেখুন।"],
+codeL:["Code from the email","ইমেইলের কোড"],
+resetOk:["Password changed. Log in with the new password.","পাসওয়ার্ড বদলানো হয়েছে। নতুন পাসওয়ার্ড দিয়ে লগইন করুন।"],
+errRate:["Too many attempts. Try again later.","অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।"],
+errCode:["Wrong or expired code.","কোড ভুল বা মেয়াদ শেষ।"],
+adash:["Dashboard","ড্যাশবোর্ড"],ausers:["Users","ব্যবহারকারী"],aproj:["Projects","কাজসমূহ"],aapps:["Applications","আবেদনসমূহ"],
+openAdm:["Open admin panel","অ্যাডমিন প্যানেল খুলুন"],exitAdm:["Back to normal view","সাধারণ ভিউতে ফিরুন"],
+stUsers:["Total users","মোট ব্যবহারকারী"],stClients:["Clients","ক্লায়েন্ট"],stFree:["Freelancers","ফ্রিল্যান্সার"],stSusp:["Suspended","স্থগিত"],
+stProj:["Projects","মোট কাজ"],stApps:["Applications","মোট আবেদন"],stFull:["Full projects","পূর্ণ কাজ"],recentU:["Newest users","নতুন ব্যবহারকারী"],
+suspend:["Suspend","স্থগিত করুন"],unsusp:["Reactivate","চালু করুন"],delUser:["Delete user","ব্যবহারকারী মুছুন"],confirmDel:["Tap again to confirm","নিশ্চিত করতে আবার চাপুন"],
+joined:["Joined","যোগ দিয়েছেন"],aSearch:["Search name, number or email","নাম, নম্বর বা ইমেইল খুঁজুন"]});
+ICON.adash='<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>';
+ICON.ausers='<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0112 0M16 5a3 3 0 010 6M21 20a6 6 0 00-4-5.6"/>';
+ICON.aproj=ICON.myp;ICON.aapps=ICON.apps;
+function rfail(e){busy(0);S.err=e&&e.msg==="net"?t("errNet"):(e&&/rate|limit|many/i.test(e.msg||"")?t("errRate"):((e&&e.msg)||t("errNet")));R()}
+function resetForm(){var r=S.rs||{stage:1};return '<h2>'+t("resetT")+'</h2>'+(r.stage===1
+ ?'<p class="mut">'+t("resetHint1")+'</p><label>'+t("idf")+'</label><input id="ri" autocomplete="username" value="'+esc((ls("pfu")||{}).i||"")+'">'+err()+'<button class="btn" onclick="resetSend()">'+t("sendCode")+'</button>'
+ :'<p class="mut">'+t("codeSent")+'</p><label>'+t("codeL")+'</label><input id="rc" inputmode="numeric" maxlength="8" autocomplete="one-time-code"><label>'+t("newPass")+'</label><input id="rn" type="password" autocomplete="new-password"><p class="mut" style="margin:-8px 0 8px">'+t("strong")+'</p>'+err()+'<button class="btn" onclick="resetDone()">'+t("resetT")+'</button>')
+ +'<button class="btn alt" onclick="S.authMode=\'login\';S.err=\'\';R()">'+t("back")+'</button>'}
+function resetSend(){var i=v("ri").replace(/\s/g,"");if(!i){S.err=t("errMiss");return R()}
+ if(/^01\d{9}$/.test(i))i="+88"+i;if(/^8801\d{9}$/.test(i))i="+"+i;busy(1);
+ (i.indexOf("@")>-1?Promise.resolve(i.toLowerCase()):api("/rest/v1/rpc/email_for_login",{m:"POST",anon:1,b:{p:i}})).then(function(em){
+  if(!em){S.err=t("errLogin");busy(0);return R()}
+  return api("/auth/v1/recover",{m:"POST",anon:1,b:{email:em}}).then(function(){S.rs={stage:2,email:em};S.err="";busy(0);R()})}).catch(rfail)}
+function resetDone(){var c=v("rc"),n=document.getElementById("rn").value;if(!c||!n){S.err=t("errMiss");return R()}
+ if(n.length<8){S.err=t("errPassLen");return R()}busy(1);
+ api("/auth/v1/verify",{m:"POST",anon:1,b:{type:"recovery",email:S.rs.email,token:c}}).then(function(j){setTok(j);return api("/auth/v1/user",{m:"PUT",b:{password:n}})}).then(function(){
+  TOK=null;S.rs=null;S.authMode="login";S.err="";busy(0);R();toast(t("resetOk"))}).catch(function(e){TOK=null;if(e&&e.status&&e.status<500&&e.status!==429){busy(0);S.err=t("errCode");R()}else rfail(e)})}
+var AD={users:[]};
+function adminLoad(){if(!(S.user&&S.user.isAdmin))return;api("/rest/v1/profiles?order=created_at.desc").then(function(r){AD.users=r;var a=(document.activeElement||{}).tagName||"";if(!/INPUT|TEXTAREA|SELECT/.test(a))R()}).catch(function(){})}
+function adminMode(on){S.adm=on;S.tab=on?"adash":"prof";S.err="";S.cdel=null;R();if(on)adminLoad()}
+var _tabs=tabs;tabs=function(){if(S.user&&S.user.isAdmin&&S.adm)return [["adash","adash"],["ausers","ausers"],["aproj","aproj"],["aapps","aapps"],["prof","prof"]];return _tabs()};
+var _tab=tab;tab=function(k){S.cdel=null;_tab(k);if(/^a(dash|users|proj|apps)$/.test(k))adminLoad()};
+var _enterApp=enterApp;enterApp=function(){S.adm=false;_enterApp()};
+var _screen=screen;screen=function(){if(S.user&&S.user.isAdmin&&S.adm&&/^a(dash|users|proj|apps)$/.test(S.tab))return adminScreen();return _screen()};
+var _profile=profile;profile=function(){var h=_profile();if(S.user&&S.user.isAdmin)h='<button class="btn" style="margin:0 0 16px" onclick="adminMode('+(S.adm?"false":"true")+')">'+t(S.adm?"exitAdm":"openAdm")+'</button>'+h;return h};
+function realP(){return DB.projects.filter(function(p){return p.owner!=="seed"})}
+function stat(n,l){return '<div class="card"><b>'+bn(n)+'</b><div class="mut">'+t(l)+'</div></div>'}
+function ucard(u){var me=u.id===S.user.id,cf=S.cdel===u.id;return '<div class="card"><div class="row"><b style="overflow-wrap:anywhere">'+esc(u.name)+'</b><span><span class="chip">'+t(u.role==="client"?"client":"free")+'</span>'+(u.is_admin?' <span class="chip">Admin</span>':'')+(u.suspended?' <span class="chip full">'+t("stSusp")+'</span>':'')+'</span></div><div class="mut" style="overflow-wrap:anywhere">'+esc(u.mobile)+' · '+esc(u.email)+'</div>'+(u.address?'<div class="mut">'+esc(u.address)+'</div>':'')+'<div class="mut">'+t("joined")+' '+bn(String(u.created_at).slice(0,10))+'</div>'+(me||u.is_admin?'':'<div style="margin-top:8px"><button class="btn alt sm" onclick="admSusp(\''+u.id+'\','+(!u.suspended)+')">'+t(u.suspended?"unsusp":"suspend")+'</button> <button class="btn sm" style="background:#ffe0e0;color:#b00020" onclick="admDelU(\''+u.id+'\')">'+t(cf?"confirmDel":"delUser")+'</button></div>')+'</div>'}
+function aulist(){var q=(S.aq||"").toLowerCase();return AD.users.filter(function(u){return !q||(u.name+" "+u.mobile+" "+u.email).toLowerCase().indexOf(q)>-1}).map(ucard).join("")||'<p class="empty">—</p>'}
+function aul(){var e=document.getElementById("alist");if(e)e.innerHTML=aulist()}
+function admSusp(id,f){busy(1);api("/rest/v1/rpc/admin_set_suspended",{m:"POST",b:{p_user:id,p_flag:f}}).then(function(){busy(0);toast(t("bioSaved"));adminLoad()}).catch(function(e){busy(0);fail(e)})}
+function admDelU(id){if(S.cdel!==id){S.cdel=id;return R()}busy(1);api("/rest/v1/rpc/admin_delete_user",{m:"POST",b:{p_user:id}}).then(function(){S.cdel=null;return loadAll()}).then(function(){busy(0);adminLoad();R()}).catch(function(e){S.cdel=null;busy(0);fail(e)})}
+function admDelP(id){if(S.cdel!=="p"+id){S.cdel="p"+id;return R()}S.cdel=null;delP(id)}
+function adminScreen(){var k=S.tab,U=AD.users,P=realP(),h="",A=0,F=0;P.forEach(function(p){A+=p.apps.length;if(p.apps.length>=15)F++});
+ if(k==="adash"){var c=U.filter(function(u){return u.role==="client"}).length,f=U.filter(function(u){return u.role==="freelancer"}).length,s=U.filter(function(u){return u.suspended}).length;
+  h='<h2>'+t("adash")+'</h2><div class="stats" style="margin-top:14px">'+stat(U.length,"stUsers")+stat(c,"stClients")+stat(f,"stFree")+stat(s,"stSusp")+stat(P.length,"stProj")+stat(A,"stApps")+stat(F,"stFull")+'</div><h3 style="margin-top:20px">'+t("recentU")+'</h3>'+(U.slice(0,5).map(ucard).join("")||'<p class="empty">—</p>')}
+ else if(k==="ausers"){h='<h2>'+t("ausers")+'</h2><input placeholder="'+t("aSearch")+'" value="'+esc(S.aq||"")+'" oninput="S.aq=this.value;aul()"><div id="alist">'+aulist()+'</div>'}
+ else if(k==="aproj"){h='<h2>'+t("aproj")+'</h2>'+(P.length?P.slice().reverse().map(function(p){return '<div class="card"><div class="row"><b>'+esc(p.title)+'</b>'+pstat(p)+'</div><div class="mut">'+cname(p.cat)+' · ৳'+bn(p.budget)+' · '+bn(p.deadline)+'</div><div class="bar"><i style="width:'+(p.apps.length/15*100)+'%"></i></div><div class="row"><span class="mut">'+t("applyN",{a:bn(p.apps.length)})+' · '+t("by")+' '+esc(p.ownerName)+'</span><button class="btn sm" style="background:#ffe0e0;color:#b00020" onclick="admDelP('+p.id+')">'+t(S.cdel==="p"+p.id?"confirmDel":"del")+'</button></div></div>'}).join(""):'<p class="empty">'+t("noProj")+'</p>')}
+ else{h='<h2>'+t("aapps")+'</h2>'+(A?P.filter(function(p){return p.apps.length}).map(function(p){return '<div class="card"><b>'+esc(p.title)+'</b><div class="mut">'+t("applyN",{a:bn(p.apps.length)})+'</div>'+p.apps.map(function(a){return '<div class="row" style="padding:6px 0;border-top:1px solid var(--bd)"><span>'+esc(a.name)+'<br><span class="mut">৳'+bn(a.price)+' · '+bn(a.days)+'</span></span><span class="chip">'+t(a.st==="accepted"?"accepted":a.st==="rejected"?"rejected":"pending")+'</span></div>'}).join("")+'</div>'}).join(""):'<p class="empty">'+t("noApplicants")+'</p>')}
+ return h}
+(function(){ls("pfs",null);var u=ls("pfu"),sv=ls("pf")||{};if(u&&u.i&&sv.role){S.role=sv.role;S.step=3;S.authMode="login";R()}})();
 </script>
 </body></html>
