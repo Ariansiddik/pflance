@@ -308,7 +308,7 @@ function sendOtp(){var d={name:v("n"),mobile:v("m").replace(/\s/g,""),email:v("e
    setTok(j);var u="/rest/v1/profiles?id=eq."+j.user.id,pr=Promise.resolve();
    if(d.bio)pr=pr.then(function(){return api(u,{m:"PATCH",b:{bio:d.bio}})}).catch(function(){});
    if(S.role!=="client"&&d.sk&&d.sk.length)pr=pr.then(function(){return api(u,{m:"PATCH",b:{skills:d.sk}})}).catch(function(){});
-   return pr.then(function(){return loadAll()}).then(enterApp)})}).catch(fail)}
+   return pr.then(function(){return loadAll()}).then(function(){S.welcome=1;enterApp()})})}).catch(fail)}
 function doLogin(){var i=v("li").replace(/\s/g,""),p=document.getElementById("lp").value;if(!i||!p){S.err=t("errMiss");return R()}
  if(/^01\d{9}$/.test(i))i="+88"+i;if(/^8801\d{9}$/.test(i))i="+"+i;S.authMode="login";busy(1);
  (i.indexOf("@")>-1?Promise.resolve(i):api("/rest/v1/rpc/email_for_login",{m:"POST",anon:1,b:{p:i}})).then(function(em){if(!em)throw {status:400,msg:"x"};
@@ -430,7 +430,7 @@ var SET={},PAYS=[];AD.pay=[];
 function subActive(u){return !!(u.su&&new Date(u.su)>new Date())}
 function acctLabel(u){return subActive(u)?t(u.sp==="yearly"?"acctYearly":"acctMonthly"):t("acctFree")}
 function dstr(x){var d=new Date(x);return bn(d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2))}
-function freeLeft(u){var n=Math.max(0,10-(u.fu||0));return (u.fe&&new Date(u.fe)>new Date()&&n>0)?n:0}
+function freeLeft(u){var n=Math.max(0,20-(u.fu||0));return (u.fe&&new Date(u.fe)>new Date()&&n>0)?n:0}
 function subLine(u){if(u.isAdmin)return "Admin · ∞";if(subActive(u))return t("subUntil",{d:dstr(u.su)});var n=freeLeft(u);return n?t(u.role==="client"?"freeLeftP":"freeLeftA",{n:bn(n),d:dstr(u.fe)}):t("freeEnded")}
 function cpy(n){try{navigator.clipboard.writeText(n).then(function(){toast(t("copied"))},function(){toast(n)})}catch(e){toast(n)}}
 function numRow(k,n){return '<div class="row" style="padding:8px 0;border-top:1px solid var(--bd)"><span><b>'+ptn(k)+'</b> '+esc(n)+'</span><button class="btn alt sm" onclick="cpy(\''+esc(n)+'\')">'+t("copy")+'</button></div>'}
@@ -438,7 +438,7 @@ function planBtn(k){return '<button class="opt '+((S.plan||"monthly")===k?"on":"
 function subBody(u){var yr=S.plan==="yearly";
  return '<div class="card" style="margin:0 0 12px"><div class="mut">'+t("acctype")+'</div><b style="font-size:18px">'+acctLabel(u)+'</b><div class="mut" style="margin-top:4px">'+subLine(u)+'</div></div>'
  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">'+planBtn("monthly")+planBtn("yearly")+'</div>'
- +'<p class="mut" style="margin:0 0 6px">'+t("sendTo",{a:bn(yr?330:30)})+'</p>'+numRow("bKash",SET.bkash||"—")+numRow("Nagad",SET.nagad||"—")
+ +'<p class="mut" style="margin:0 0 6px">'+t("sendTo",{a:bn(yr?330:30)})+'</p>'+numRow("bKash","01869160723")+numRow("Nagad","01905285782")
  +'<label style="display:block;margin-top:12px">'+t("method")+'</label><select id="sm"><option value="bKash">'+ptn("bKash")+'</option><option value="Nagad">'+ptn("Nagad")+'</option></select>'
  +'<label>'+t("trxL")+'</label><input id="st" autocapitalize="characters" autocomplete="off"><p class="mut" style="margin:-8px 0 8px">'+t("trxHint")+'</p>'+err()+'<button class="btn" onclick="subSend()">'+t("sendBtn")+'</button>'
  +(PAYS.length?'<h3 style="margin:18px 0 4px;font-size:16px">'+t("payHist")+'</h3>'+PAYS.map(function(x){return '<div class="row" style="padding:6px 0;border-top:1px solid var(--bd)"><span>'+t(x.plan==="yearly"?"planYearly":"planMonthly")+'<br><span class="mut">'+ptn(x.method)+' · '+esc(x.trx_id)+' · '+dstr(x.created_at)+'</span></span><span class="chip'+(x.status==="rejected"?" full":"")+'">'+t(x.status==="pending"?"pending":x.status==="approved"?"payOk":"rejected")+'</span></div>'}).join(""):"")}
@@ -471,6 +471,17 @@ function swAcc(id){var a=AC[id];if(!a)return;var prev=TOK;busy(1);TOK={refresh_t
   toast(m);R()})}
 function addAccount(){noteAcc();TOK=null;S.user=null;S.role=null;S.step=1;S.draft={};S.authMode=null;S.err="";S.modal=null;S.sec=null;S.adding=true;DB.projects=DEMO.slice();save();R()}
 var _R2=R;R=function(){_R2();if(!S.user&&S.adding&&Object.keys(AC).length){var w=document.querySelector("#app .wrap");if(w)w.insertAdjacentHTML("beforeend",savedList())}};
+Object.assign(T,{
+freeLeftA:["{n} free connects left · valid until {d}","{n}টি ফ্রি কানেক্ট বাকি · মেয়াদ {d} পর্যন্ত"],
+freeLeftP:["{n} free connects left · valid until {d}","{n}টি ফ্রি কানেক্ট বাকি · মেয়াদ {d} পর্যন্ত"],
+freeEnded:["Your free connects have ended or expired. Subscribe to continue.","আপনার ফ্রি কানেক্ট শেষ বা মেয়াদ উত্তীর্ণ। চালিয়ে যেতে সাবস্ক্রিপশন নিন।"],
+subNeed:["Your free connects have ended or expired. Please subscribe.","আপনার ফ্রি কানেক্ট শেষ বা মেয়াদ উত্তীর্ণ। সাবস্ক্রিপশন নিন।"],
+welcome:["Congratulations, you got 20 connects for free.","অভিনন্দন, আপনি ২০টি কানেক্ট বিনামূল্যে পেয়েছেন।"],
+welcomeA:["You can apply to 20 projects for free until {d}.","{d} পর্যন্ত ২০টি কাজে বিনামূল্যে আবেদন করতে পারবেন।"],
+welcomeP:["You can post 20 projects for free until {d}.","{d} পর্যন্ত ২০টি কাজ বিনামূল্যে পোস্ট করতে পারবেন।"],
+gotIt:["OK","ঠিক আছে"]});
+function welcomeBox(){var u=S.user;return '<div role="dialog" aria-modal="true" style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:grid;place-items:center;padding:20px"><div class="card" style="margin:0;max-width:360px;text-align:center;padding:24px"><div style="font-size:44px">🎉</div><h2 style="font-size:22px;margin:8px 0">'+t("welcome")+'</h2><p class="mut">'+t(u.role==="client"?"welcomeP":"welcomeA",{d:dstr(u.fe||(Date.now()+2592e6))})+'</p><button class="btn" onclick="S.welcome=0;R()">'+t("gotIt")+'</button></div></div>'}
+var _screen4=screen;screen=function(){var h=_screen4();if(S.welcome&&S.user&&!S.user.isAdmin)h=welcomeBox()+h;return h};
 (function(){ls("pfs",null);var u=ls("pfu"),sv=ls("pf")||{};if(u&&u.i&&sv.role){S.role=sv.role;S.step=3;S.authMode="login";R()}})();
 </script>
 </body></html>
